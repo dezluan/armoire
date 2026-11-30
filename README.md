@@ -1,0 +1,108 @@
+# Armoire
+
+A menu bar launcher for Claude artifact apps.
+
+<img src="icon-preview.png" alt="Armoire icon" width="128">
+
+## Download
+
+1. Download **Armoire.zip** from the [latest release](../../releases/latest) and unzip it.
+2. Move **Armoire.app** to your Applications folder.
+3. The first time you open it, **right-click → Open**, then **Open** again. Armoire isn't
+   notarised by Apple, so macOS asks once. If macOS still blocks it, go to **System
+   Settings → Privacy & Security** and click **Open Anyway**.
+4. A closet icon appears in your menu bar. To start Armoire automatically, choose **Open at
+   Login** from its menu.
+
+It needs macOS 13 or later, on Apple silicon or Intel, and the Claude desktop app with at least
+one artifact installed as an app.
+
+## Why I built it
+
+I build a lot of artifacts in Claude. They aren't throwaway answers: most of them are
+resources and tools I come back to every week. Some are trackers, some are reference pages,
+some are small working apps I rely on. Claude can now install an artifact as a native Mac app,
+which made them feel like real tools. But the more I installed, the harder they became to find
+and manage.
+
+## The problem
+
+- **Finding the right artifact takes too long.** Inside Claude, an artifact sits in the
+  conversation that produced it or in a long gallery list. To reach a tool I use every day, I
+  have to remember where it lives and dig for it.
+- **Installed apps scatter across my Mac.** Each one is a separate app in its own folder. If I
+  pin them, they crowd my Dock. If I don't, I'm back to searching.
+- **There's no way to organise them by what I'm working on.** My artifacts cluster around
+  projects and roles, but Claude and the Dock both show them as one flat list.
+- **Managing what's open is manual.** When I switch context, I open and close the related
+  tools one at a time.
+
+## What Armoire does
+
+- **One place for all of them.** A single closet icon in the menu bar lists every installed
+  artifact app, with its icon. New installs appear automatically, and removed ones disappear.
+- **Open, switch and close in one click.** Open apps have a checkmark. Picking one opens it or
+  brings it to the front. A Close section, Close All, and ⌥-click shut them down again.
+- **Groups that match how I work.** I can make groups such as one per project or workflow and
+  tick apps into them. An app can sit in several groups. The menu lists apps under their group
+  headings.
+- **Whole workspaces at once.** Each group has Open All and Close All, so switching context
+  means opening or closing that context's tools in one go.
+- **Out of the way.** It lives in the menu bar instead of the Dock, starts at login, and opens
+  with the number keys 1 to 9.
+
+## The value
+
+- **Time:** reaching a tool takes one click from the menu bar, without searching
+  conversations or Finder.
+- **Focus:** my Dock stays clean, and only the tools for my current context are open.
+- **Higher return on my artifacts:** tools I can find are tools I keep using. That makes
+  building good artifacts worth more.
+- **Structure as the collection grows:** groups keep my artifacts manageable whether I have
+  ten or a hundred.
+
+## Limits
+
+- An artifact app still shows its own Dock icon while it's open. Claude seals each installed
+  app, so changing it to hide the icon makes Claude refuse to open it.
+- Armoire is ad-hoc signed and not notarised, so macOS asks before you open it the first time.
+- It only reads `~/Applications/Claude Apps` and `/Applications/Claude Apps`, which is where
+  Claude installs artifact apps. It never modifies the apps, and it sends nothing over the
+  network.
+
+## Using it
+
+Click the closet icon in the menu bar:
+
+| What | Where |
+|---|---|
+| Open an app or bring it to the front | Click it, or press 1–9 |
+| Close an app | The **Close** section, or hold ⌥ and click it |
+| Create a group | **Groups → New Group…** |
+| Add an app to a group or remove it | **Groups → *group*** and click the app (✓ means it's in) |
+| Open or close a whole group | **Groups → *group* → Open All / Close All** |
+| Rename, reorder or delete a group | **Groups → *group* → Rename… / Move Up / Delete Group** |
+| Start Armoire at login | **Open at Login** |
+
+Groups are saved in `~/Library/Application Support/Armoire/groups.json`. Each app is stored by
+its file name, which, unlike the app's internal ID, stays the same when you reinstall it.
+
+## Building
+
+You need the Xcode command line tools.
+
+```bash
+./build.sh                  # builds a universal ~/Applications/Armoire.app
+OUT_DIR=dist ./build.sh     # builds into dist/ instead
+```
+
+- `main.swift` is the app.
+- `make-icon.swift` draws the icon. `icon-preview.png` is written on every build.
+
+## Notes
+
+Armoire is an independent project. It isn't made, endorsed or supported by Anthropic.
+"Claude" is a trademark of Anthropic and is used here only to say what Armoire works with.
+
+© 2026 Dez-Luan. All rights reserved. The source is public to read. No licence is granted to
+modify or redistribute it.

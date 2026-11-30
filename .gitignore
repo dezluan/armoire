@@ -1,0 +1,5 @@
+# personal Dock backup – never publish
+dock-backup.plist
+dist/
+*.iconset/
+.DS_Store
