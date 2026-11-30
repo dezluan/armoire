@@ -1,12 +1,18 @@
+<img src="icon-preview.png" alt="Armoire icon" width="128" align="right">
+
 # Armoire
 
-A menu bar launcher for Claude artifact apps.
+A menu bar launcher for Claude artifact apps: open, close and group them from one menu.
 
-<img src="icon-preview.png" alt="Armoire icon" width="128">
+[![Latest release](https://img.shields.io/github/v/release/dezluan/armoire)](https://github.com/dezluan/armoire/releases/latest)
+![macOS 13+](https://img.shields.io/badge/macOS-13%2B-blue)
+![Apple silicon and Intel](https://img.shields.io/badge/arch-Apple%20silicon%20%7C%20Intel-lightgrey)
+[![Licence: all rights reserved](https://img.shields.io/badge/licence-all%20rights%20reserved-lightgrey)](LICENSE)
 
 ## Download
 
-1. Download **Armoire.zip** from the [latest release](../../releases/latest) and unzip it.
+1. Download **Armoire.zip** from the [latest release](https://github.com/dezluan/armoire/releases/latest)
+   and unzip it. Each release lists its SHA-256 checksum, if you want to check the download.
 2. Move **Armoire.app** to your Applications folder.
 3. The first time you open it, **right-click → Open**, then **Open** again. Armoire isn't
    notarised by Apple, so macOS asks once. If macOS still blocks it, go to **System
@@ -87,22 +93,17 @@ Click the closet icon in the menu bar:
 Groups are saved in `~/Library/Application Support/Armoire/groups.json`. Each app is stored by
 its file name, which, unlike the app's internal ID, stays the same when you reinstall it.
 
-## Building
+## Feedback
 
-You need the Xcode command line tools.
+- Found a bug or have an idea? [Open an issue](https://github.com/dezluan/armoire/issues/new/choose).
+- Security problem? Report it privately; see [SECURITY.md](SECURITY.md).
+- Pull requests aren't accepted; see [CONTRIBUTING.md](CONTRIBUTING.md).
+- What changed in each version: [CHANGELOG.md](CHANGELOG.md).
 
-```bash
-./build.sh                  # builds a universal ~/Applications/Armoire.app
-OUT_DIR=dist ./build.sh     # builds into dist/ instead
-```
+## Licence
 
-- `main.swift` is the app.
-- `make-icon.swift` draws the icon. `icon-preview.png` is written on every build.
-
-## Notes
+© 2026 Dez-Luan. All rights reserved. You may download and use the released app. The source is
+public to read, but you may not copy, modify or redistribute it. See [LICENSE](LICENSE).
 
 Armoire is an independent project. It isn't made, endorsed or supported by Anthropic.
 "Claude" is a trademark of Anthropic and is used here only to say what Armoire works with.
-
-© 2026 Dez-Luan. All rights reserved. The source is public to read. No licence is granted to
-modify or redistribute it.

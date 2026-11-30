@@ -1,0 +1,38 @@
+name: Bug report
+description: Something in Armoire doesn't work as expected
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected to happen and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Click the Armoire icon
+        2. ...
+    validations:
+      required: true
+  - type: input
+    id: armoire
+    attributes:
+      label: Armoire version
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version and chip
+      placeholder: "macOS 26.1, Apple M3"
+    validations:
+      required: true
+  - type: input
+    id: count
+    attributes:
+      label: Roughly how many artifact apps do you have installed?
