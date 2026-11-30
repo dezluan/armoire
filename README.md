@@ -9,6 +9,14 @@ A menu bar launcher for Claude artifact apps: open, close and group them from on
 ![Apple silicon and Intel](https://img.shields.io/badge/arch-Apple%20silicon%20%7C%20Intel-lightgrey)
 [![Licence: all rights reserved](https://img.shields.io/badge/licence-all%20rights%20reserved-lightgrey)](LICENSE)
 
+<p>
+  <img src="docs/menu.png" alt="Armoire's menu: apps listed under Work, Personal and Other, with open apps ticked and a Close section" width="245">
+  &nbsp;&nbsp;
+  <img src="docs/groups.png" alt="The Groups submenu: ticking apps into the Work group, with Open All, Close All, Rename, Move Up and Delete Group" width="545">
+</p>
+
+<sub>Screenshots use example apps.</sub>
+
 ## Download
 
 1. Download **Armoire.zip** from the [latest release](https://github.com/dezluan/armoire/releases/latest)
