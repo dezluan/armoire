@@ -9,7 +9,7 @@ All notable changes to Armoire are listed here. Versions follow
 - Inline open and close buttons on every app row, and a green dot on open apps. Closing from
   the row keeps the menu open, so you can close several apps in a row.
 - **Not Installed**: lists the artifacts in your claude.ai gallery that have no app yet, with
-  an Install button that opens the artifact in the Claude app. Needs a claude.ai sign-in in
+  an Install… button that opens the artifact in the Claude app, where you choose Install as App…. Needs a claude.ai sign-in in
   Armoire's own window; includes Refresh, Open Gallery in Claude and Sign Out of claude.ai.
 
 ### Changed

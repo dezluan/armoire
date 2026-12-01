@@ -215,11 +215,14 @@ final class Delegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             menu.addItem(none)
         } else {
             menu.addItem(heading("Artifacts without an app"))
+            let how = NSMenuItem(title: "Opens in Claude, where you choose Install as App…", action: nil, keyEquivalent: "")
+            how.isEnabled = false
+            menu.addItem(how)
             let width = rowWidth(for: available.map { $0.title }, extra: 60)
             for art in available {
                 let item = NSMenuItem(title: art.title, action: nil, keyEquivalent: "")
                 let icon = NSImage(systemSymbolName: art.symbol, accessibilityDescription: nil)
-                let install = RowButton(symbol: "square.and.arrow.down", tip: "Install \(art.title) as an app", title: "Install")
+                let install = RowButton(symbol: "square.and.arrow.down", tip: "Open \(art.title) in Claude, then choose Install as App…", title: "Install…")
                 let row = MenuRowView(title: art.title, detail: art.kind, icon: icon, isOpen: nil, buttons: [install], width: width)
                 install.onPress = { [weak self] in self?.install(art); row.dismissMenu() }
                 row.onClick = { [weak self] in self?.install(art) }
@@ -249,8 +252,9 @@ final class Delegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         return menu
     }
 
-    /// Opens the artifact in the Claude app, where "Install as app" lives. Claude
-    /// has no public link that installs directly.
+    /// Opens the artifact in the Claude app, where "Install as App…" lives.
+    /// Claude only installs on the user's own click there (it checks for a real
+    /// gesture and asks to confirm the name), so Armoire can't install directly.
     func install(_ art: CatalogItem) { openInClaude(path: art.href) }
 
     func openInClaude(path: String) {
