@@ -219,15 +219,44 @@ final class Delegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             how.isEnabled = false
             menu.addItem(how)
             let width = rowWidth(for: available.map { $0.title }, extra: 60)
+            // Live search: typing hides the rows that don't match every word.
+            let search = NSMenuItem()
+            let field = MenuSearchView(width: width, placeholder: "Search \(available.count) artifacts")
+            search.view = field
+            menu.addItem(search)
+            let noMatch = NSMenuItem(title: "No matches", action: nil, keyEquivalent: "")
+            noMatch.isEnabled = false
+            noMatch.isHidden = true
+            menu.addItem(noMatch)
+            var rows: [(NSMenuItem, String)] = []
             for art in available {
                 let item = NSMenuItem(title: art.title, action: nil, keyEquivalent: "")
                 let icon = NSImage(systemSymbolName: art.symbol, accessibilityDescription: nil)
-                let install = RowButton(symbol: "square.and.arrow.down", tip: "Open \(art.title) in Claude, then choose Install as App…", title: "Install…")
-                let row = MenuRowView(title: art.title, detail: art.kind, icon: icon, isOpen: nil, buttons: [install], width: width)
-                install.onPress = { [weak self] in self?.install(art); row.dismissMenu() }
+                let open = RowButton(symbol: "arrow.up.forward.app", tip: "Open \(art.title) in Claude, then choose Install as App…", title: "Open")
+                let row = MenuRowView(title: art.title, detail: art.kind, icon: icon, isOpen: nil, buttons: [open], width: width)
+                open.onPress = { [weak self] in self?.install(art); row.dismissMenu() }
                 row.onClick = { [weak self] in self?.install(art) }
                 item.view = row
                 menu.addItem(item)
+                rows.append((item, (art.title + " " + art.kind).lowercased()))
+            }
+            field.onChange = { text in
+                let words = text.lowercased().split(separator: " ").map(String.init)
+                var shown = 0
+                for (item, haystack) in rows {
+                    let match = words.allSatisfy { haystack.contains($0) }
+                    item.isHidden = !match
+                    if match { shown += 1 }
+                }
+                noMatch.isHidden = shown > 0
+            }
+            field.onSubmit = { [weak self] in
+                // Return opens the only match.
+                let visible = rows.filter { !$0.0.isHidden }
+                if visible.count == 1, let i = rows.firstIndex(where: { $0.0 === visible[0].0 }) {
+                    self?.install(available[i])
+                    field.dismissMenu()
+                }
             }
         }
         menu.addItem(.separator())

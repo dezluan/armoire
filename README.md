@@ -59,8 +59,8 @@ and manage.
   and a green dot marks the apps that are open. Clicking a row opens the app or brings it to
   the front; Close All shuts every app down at once.
 - **Install the rest.** The **Not Installed** submenu lists the artifacts in your claude.ai
-  gallery that don't have an app yet. **Install…** opens the artifact in the Claude app, where
-  you choose **Install as App…**.
+  gallery that don't have an app yet, with a search field that filters as you type. **Open**
+  takes you to the artifact in the Claude app, where you choose **Install as App…**.
 - **Groups that match how I work.** I can make groups such as one per project or workflow and
   tick apps into them. An app can sit in several groups. The menu lists apps under their group
   headings.
@@ -93,7 +93,7 @@ and manage.
   only. If claude.ai changes its gallery page, the list can stop updating until Armoire is
   updated. **Sign Out of claude.ai** removes the session.
 - Armoire can't install an artifact by itself. Claude installs an app only when you click
-  **Install as App…** in Claude and confirm its name, so **Install…** takes you there.
+  **Install as App…** in Claude and confirm its name, so **Open** takes you there.
 
 ## Using it
 
@@ -104,7 +104,7 @@ Click the closet icon in the menu bar:
 | Open an app or bring it to the front | Click it, its ↗ button, or press 1–9 |
 | Close an app | Its ⊗ button (the menu stays open, so you can close several) |
 | Close every app | **Close All Apps** |
-| Install an artifact that has no app yet | **Not Installed → Install…**, then **Install as App…** in Claude (sign in to claude.ai first) |
+| Install an artifact that has no app yet | **Not Installed**, type to search, **Open**, then **Install as App…** in Claude (sign in to claude.ai first) |
 | Create a group | **Groups → New Group…** |
 | Add an app to a group or remove it | **Groups → *group*** and click the app (✓ means it's in) |
 | Open or close a whole group | **Groups → *group* → Open All / Close All** |

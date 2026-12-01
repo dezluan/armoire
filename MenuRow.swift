@@ -139,3 +139,56 @@ final class MenuRowView: NSView {
         menu?.cancelTracking()
     }
 }
+
+/// A search field at the top of a menu. It takes the keyboard as soon as the
+/// menu shows, so typing filters straight away.
+final class MenuSearchView: NSView, NSSearchFieldDelegate {
+    var onChange: ((String) -> Void)?
+    var onSubmit: (() -> Void)?
+    private let field = NSSearchField()
+
+    init(width: CGFloat, placeholder: String) {
+        super.init(frame: NSRect(x: 0, y: 0, width: width, height: 32))
+        autoresizingMask = [.width]
+        field.frame = NSRect(x: 14, y: 4, width: width - 28, height: 24)
+        field.autoresizingMask = [.width]
+        field.placeholderString = placeholder
+        field.sendsSearchStringImmediately = true
+        field.focusRingType = .none
+        field.delegate = self
+        field.target = self
+        field.action = #selector(changed)
+        addSubview(field)
+    }
+
+    required init?(coder: NSCoder) { fatalError("not used") }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        guard let window else { return }
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            window.makeFirstResponder(self.field)
+        }
+    }
+
+    @objc private func changed() { onChange?(field.stringValue) }
+
+    func controlTextDidChange(_ obj: Notification) { onChange?(field.stringValue) }
+
+    func control(_ control: NSControl, textView: NSTextView, doCommandBy selector: Selector) -> Bool {
+        if selector == #selector(NSResponder.insertNewline(_:)) { onSubmit?(); return true }
+        if selector == #selector(NSResponder.cancelOperation(_:)), !field.stringValue.isEmpty {
+            field.stringValue = ""
+            onChange?("")
+            return true
+        }
+        return false
+    }
+
+    func dismissMenu() {
+        var menu = enclosingMenuItem?.menu
+        while let parent = menu?.supermenu { menu = parent }
+        menu?.cancelTracking()
+    }
+}
