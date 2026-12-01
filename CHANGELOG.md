@@ -3,17 +3,17 @@
 All notable changes to Armoire are listed here. Versions follow
 [Semantic Versioning](https://semver.org).
 
-## [1.1.0] – Unreleased
+## [1.1.0] – 2026-12-01
 
 ### Added
-- ARMOIRE_APPS_DIR, ARMOIRE_DATA_DIR and ARMOIRE_CLAUDE_INSTALLED environment variables, to
-  run Armoire against example folders (used for the screenshots).
 - Inline open and close buttons on every app row, and a green dot on open apps. Closing from
   the row keeps the menu open, so you can close several apps in a row.
 - **Not Installed**: lists the artifacts in your claude.ai gallery that have no app yet, with
   a live search field (Return opens the only match) and an Open button that takes you to the
   artifact in the Claude app, where you choose Install as App…. Needs a claude.ai sign-in in
   Armoire's own window; includes Refresh, Open Gallery in Claude and Sign Out of claude.ai.
+- ARMOIRE_APPS_DIR, ARMOIRE_DATA_DIR and ARMOIRE_CLAUDE_INSTALLED environment variables, to
+  run Armoire against example folders (used for the screenshots).
 
 ### Changed
 - New README screenshots of the menu, Groups and Not Installed, using example apps.
@@ -33,5 +33,5 @@ First public release.
 - Open at Login.
 - A universal build for Apple silicon and Intel, on macOS 13 or later.
 
-[1.1.0]: https://github.com/dezluan/armoire/compare/v1.0.0...HEAD
+[1.1.0]: https://github.com/dezluan/armoire/releases/tag/v1.1.0
 [1.0.0]: https://github.com/dezluan/armoire/releases/tag/v1.0.0
