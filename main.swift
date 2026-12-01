@@ -7,10 +7,18 @@ import WebKit
 
 let appName = (Bundle.main.infoDictionary?["CFBundleDisplayName"] as? String) ?? "Launcher"
 
-let searchDirs = [
+/// For screenshots and testing, ARMOIRE_APPS_DIR, ARMOIRE_DATA_DIR and
+/// ARMOIRE_CLAUDE_INSTALLED point Armoire at other folders than the real ones.
+let env = ProcessInfo.processInfo.environment
+
+let searchDirs = env["ARMOIRE_APPS_DIR"].map { [URL(fileURLWithPath: $0)] } ?? [
     FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Applications/Claude Apps"),
     URL(fileURLWithPath: "/Applications/Claude Apps"),
 ]
+
+/// Where Armoire keeps groups.json and catalog.json.
+let dataDir = env["ARMOIRE_DATA_DIR"].map { URL(fileURLWithPath: $0) }
+    ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("Armoire")
 
 struct ArtifactApp {
     let name: String
@@ -24,8 +32,7 @@ struct ArtifactApp {
 
 struct AppGroup: Codable { var name: String; var apps: [String] }
 
-let groupsFile = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-    .appendingPathComponent("Armoire/groups.json")
+let groupsFile = dataDir.appendingPathComponent("groups.json")
 
 func loadGroups() -> [AppGroup] {
     guard let data = try? Data(contentsOf: groupsFile) else { return [] }

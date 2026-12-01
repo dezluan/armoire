@@ -32,12 +32,12 @@ struct CatalogState: Codable {
     var signedIn = false
 }
 
-let catalogFile = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-    .appendingPathComponent("Armoire/catalog.json")
+let catalogFile = dataDir.appendingPathComponent("catalog.json")
 
 /// Claude's own list of installed artifact apps; maps each app to its artifact.
-let claudeInstalledFile = FileManager.default.homeDirectoryForCurrentUser
-    .appendingPathComponent("Library/Application Support/Claude/artifact-apps-installed.json")
+let claudeInstalledFile = env["ARMOIRE_CLAUDE_INSTALLED"].map { URL(fileURLWithPath: $0) }
+    ?? FileManager.default.homeDirectoryForCurrentUser
+        .appendingPathComponent("Library/Application Support/Claude/artifact-apps-installed.json")
 
 func installedArtifactUUIDs() -> Set<String>? {
     guard let data = try? Data(contentsOf: claudeInstalledFile),

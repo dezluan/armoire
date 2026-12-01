@@ -10,12 +10,15 @@ A menu bar launcher for Claude artifact apps: open, close and group them from on
 [![Licence: all rights reserved](https://img.shields.io/badge/licence-all%20rights%20reserved-lightgrey)](LICENSE)
 
 <p>
-  <img src="docs/menu.png" alt="Armoire's menu: apps listed under Work, Personal and Other, with open apps ticked and a Close section" width="245">
+  <img src="docs/menu.png" alt="Armoire's menu: apps listed under Work, Personal and Other, each with an open and a close button, and a green dot on the open ones" width="308">
   &nbsp;&nbsp;
-  <img src="docs/groups.png" alt="The Groups submenu: ticking apps into the Work group, with Open All, Close All, Rename, Move Up and Delete Group" width="545">
+  <img src="docs/groups.png" alt="The Groups submenu: ticking apps into the Work group, with Open All, Close All, Rename, Move Up and Delete Group" width="600">
+</p>
+<p>
+  <img src="docs/not-installed.png" alt="The Not Installed submenu: a search for 'plan' narrows the artifacts without an app to four, each with an Open button" width="650">
 </p>
 
-<sub>Screenshots use example apps.</sub>
+<sub>Screenshots use example apps and artifacts.</sub>
 
 ## Download
 

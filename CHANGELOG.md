@@ -6,6 +6,8 @@ All notable changes to Armoire are listed here. Versions follow
 ## [1.1.0] – Unreleased
 
 ### Added
+- ARMOIRE_APPS_DIR, ARMOIRE_DATA_DIR and ARMOIRE_CLAUDE_INSTALLED environment variables, to
+  run Armoire against example folders (used for the screenshots).
 - Inline open and close buttons on every app row, and a green dot on open apps. Closing from
   the row keeps the menu open, so you can close several apps in a row.
 - **Not Installed**: lists the artifacts in your claude.ai gallery that have no app yet, with
@@ -14,6 +16,7 @@ All notable changes to Armoire are listed here. Versions follow
   Armoire's own window; includes Refresh, Open Gallery in Claude and Sign Out of claude.ai.
 
 ### Changed
+- New README screenshots of the menu, Groups and Not Installed, using example apps.
 - The Close section and ⌥-click are replaced by the inline close buttons. Close All is now
   **Close All Apps**.
 
