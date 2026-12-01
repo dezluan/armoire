@@ -5,6 +5,7 @@
 A menu bar launcher for Claude artifact apps: open, close and group them from one menu.
 
 [![Latest release](https://img.shields.io/github/v/release/dezluan/armoire)](https://github.com/dezluan/armoire/releases/latest)
+[![Changelog](https://img.shields.io/badge/changelog-what%27s%20new-informational)](CHANGELOG.md)
 ![macOS 13+](https://img.shields.io/badge/macOS-13%2B-blue)
 ![Apple silicon and Intel](https://img.shields.io/badge/arch-Apple%20silicon%20%7C%20Intel-lightgrey)
 [![Licence: all rights reserved](https://img.shields.io/badge/licence-all%20rights%20reserved-lightgrey)](LICENSE)
@@ -21,6 +22,8 @@ A menu bar launcher for Claude artifact apps: open, close and group them from on
 <sub>Screenshots use example apps and artifacts.</sub>
 
 ## Download
+
+**What's new:** see the [changelog](CHANGELOG.md) for every version.
 
 1. Download **Armoire.zip** from the [latest release](https://github.com/dezluan/armoire/releases/latest)
    and unzip it. Each release lists its SHA-256 checksum, if you want to check the download.
