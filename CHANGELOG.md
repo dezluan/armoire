@@ -3,6 +3,19 @@
 All notable changes to Armoire are listed here. Versions follow
 [Semantic Versioning](https://semver.org).
 
+## [1.1.0] – Unreleased
+
+### Added
+- Inline open and close buttons on every app row, and a green dot on open apps. Closing from
+  the row keeps the menu open, so you can close several apps in a row.
+- **Not Installed**: lists the artifacts in your claude.ai gallery that have no app yet, with
+  an Install button that opens the artifact in the Claude app. Needs a claude.ai sign-in in
+  Armoire's own window; includes Refresh, Open Gallery in Claude and Sign Out of claude.ai.
+
+### Changed
+- The Close section and ⌥-click are replaced by the inline close buttons. Close All is now
+  **Close All Apps**.
+
 ## [1.0.0] – 2026-11-30
 
 First public release.
@@ -16,4 +29,5 @@ First public release.
 - Open at Login.
 - A universal build for Apple silicon and Intel, on macOS 13 or later.
 
+[1.1.0]: https://github.com/dezluan/armoire/compare/v1.0.0...HEAD
 [1.0.0]: https://github.com/dezluan/armoire/releases/tag/v1.0.0

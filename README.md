@@ -55,8 +55,12 @@ and manage.
 
 - **One place for all of them.** A single closet icon in the menu bar lists every installed
   artifact app, with its icon. New installs appear automatically, and removed ones disappear.
-- **Open, switch and close in one click.** Open apps have a checkmark. Picking one opens it or
-  brings it to the front. A Close section, Close All, and ⌥-click shut them down again.
+- **Open, switch and close in one click.** Every app row has its own open and close buttons,
+  and a green dot marks the apps that are open. Clicking a row opens the app or brings it to
+  the front; Close All shuts every app down at once.
+- **Install the rest.** The **Not Installed** submenu lists the artifacts in your claude.ai
+  gallery that don't have an app yet. **Install** opens the artifact in the Claude app, where
+  you click Install as app.
 - **Groups that match how I work.** I can make groups such as one per project or workflow and
   tick apps into them. An app can sit in several groups. The menu lists apps under their group
   headings.
@@ -80,9 +84,16 @@ and manage.
 - An artifact app still shows its own Dock icon while it's open. Claude seals each installed
   app, so changing it to hide the icon makes Claude refuse to open it.
 - Armoire is ad-hoc signed and not notarised, so macOS asks before you open it the first time.
-- It only reads `~/Applications/Claude Apps` and `/Applications/Claude Apps`, which is where
-  Claude installs artifact apps. It never modifies the apps, and it sends nothing over the
-  network.
+- It reads `~/Applications/Claude Apps` and `/Applications/Claude Apps`, which is where
+  Claude installs artifact apps, and Claude's list of installed apps. It never modifies them.
+- The **Not Installed** list is the only part that goes online. It needs you to sign in to
+  claude.ai in Armoire's own sign-in window; Armoire never reads the Claude app's cookies or
+  passwords. It then loads your artifact gallery page in the background, at most every 15
+  minutes while you use the menu, and reads the list off that page. It talks to claude.ai
+  only. If claude.ai changes its gallery page, the list can stop updating until Armoire is
+  updated. **Sign Out of claude.ai** removes the session.
+- Armoire can't install an artifact by itself: Claude has no public way to do that, so
+  **Install** takes you to the artifact in Claude.
 
 ## Using it
 
@@ -90,15 +101,18 @@ Click the closet icon in the menu bar:
 
 | What | Where |
 |---|---|
-| Open an app or bring it to the front | Click it, or press 1–9 |
-| Close an app | The **Close** section, or hold ⌥ and click it |
+| Open an app or bring it to the front | Click it, its ↗ button, or press 1–9 |
+| Close an app | Its ⊗ button (the menu stays open, so you can close several) |
+| Close every app | **Close All Apps** |
+| Install an artifact that has no app yet | **Not Installed → Install** (sign in to claude.ai first) |
 | Create a group | **Groups → New Group…** |
 | Add an app to a group or remove it | **Groups → *group*** and click the app (✓ means it's in) |
 | Open or close a whole group | **Groups → *group* → Open All / Close All** |
 | Rename, reorder or delete a group | **Groups → *group* → Rename… / Move Up / Delete Group** |
 | Start Armoire at login | **Open at Login** |
 
-Groups are saved in `~/Library/Application Support/Armoire/groups.json`. Each app is stored by
+Groups are saved in `~/Library/Application Support/Armoire/groups.json`, and the cached
+Not Installed list in `catalog.json` next to it. Each app is stored by
 its file name, which, unlike the app's internal ID, stays the same when you reinstall it.
 
 ## Feedback

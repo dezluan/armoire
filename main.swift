@@ -1,8 +1,9 @@
 // Armoire: a menu bar launcher for Claude artifact apps. It shows one menu
-// of every installed artifact app. Pick one to open it (or bring it to the
-// front if it's already open); close open ones from the Close section or with ⌥.
+// of every installed artifact app, each with inline open and close buttons,
+// and lists artifacts from your claude.ai gallery that aren't installed yet.
 import AppKit
 import ServiceManagement
+import WebKit
 
 let appName = (Bundle.main.infoDictionary?["CFBundleDisplayName"] as? String) ?? "Launcher"
 
@@ -74,6 +75,7 @@ func statusGlyph() -> NSImage {
 
 final class Delegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     var statusItem: NSStatusItem!
+    let catalog = Catalog()
     func applicationDidFinishLaunching(_ n: Notification) {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         statusItem.button?.image = statusGlyph()
@@ -109,6 +111,7 @@ final class Delegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let others = apps.filter { !grouped.contains($0.key) }
         if !others.isEmpty { sections.append((groups.isEmpty ? nil : "Other", others)) }
 
+        let width = rowWidth(for: apps.map { $0.name })
         var shortcut = 0
         for (title, members) in sections {
             if let title {
@@ -122,26 +125,21 @@ final class Delegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             }
             for app in members {
                 shortcut += 1
-                addAppItems(app, to: menu, isOpen: openApps.contains { $0.url == app.url }, shortcut: shortcut)
+                addAppItems(app, to: menu, isOpen: openApps.contains { $0.url == app.url }, shortcut: shortcut, width: width)
             }
         }
-        if !openApps.isEmpty {
+        if openApps.count > 1 {
             menu.addItem(.separator())
-            let header = NSMenuItem(title: "Close", action: nil, keyEquivalent: "")
-            header.isEnabled = false
-            menu.addItem(header)
-            for app in openApps {
-                let item = action(app.name, #selector(close(_:)))
-                item.representedObject = app.url
-                item.indentationLevel = 1
-                menu.addItem(item)
-            }
-            if openApps.count > 1 {
-                let all = action("Close All", #selector(closeAll))
-                all.indentationLevel = 1
-                menu.addItem(all)
-            }
+            menu.addItem(action("Close All Apps", #selector(closeAll)))
         }
+        menu.addItem(.separator())
+        let available = catalog.uninstalled()
+        let availItem = NSMenuItem(title: available.isEmpty ? "Not Installed" : "Not Installed (\(available.count))",
+                                   action: nil, keyEquivalent: "")
+        availItem.image = NSImage(systemSymbolName: "square.and.arrow.down", accessibilityDescription: nil)
+        availItem.submenu = catalogMenu(available)
+        menu.addItem(availItem)
+        catalog.refreshIfStale()
         menu.addItem(.separator())
         let groupsItem = NSMenuItem(title: "Groups", action: nil, keyEquivalent: "")
         groupsItem.submenu = groupsMenu(groups: groups, apps: apps)
@@ -154,29 +152,116 @@ final class Delegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(action("Quit \(appName)", #selector(quit)))
     }
 
-    /// One app row. Open apps get a checkmark; picking one brings it to the front.
-    /// Holding ⌥ turns an open app's row into "Close <name>".
-    func addAppItems(_ app: ArtifactApp, to menu: NSMenu, isOpen: Bool, shortcut: Int) {
+    /// One app row with inline buttons: a dot marks open apps, the arrow opens the
+    /// app (or brings it to the front) and the cross closes it. Clicking the row
+    /// itself also opens it; 1–9 still work as shortcuts.
+    func addAppItems(_ app: ArtifactApp, to menu: NSMenu, isOpen: Bool, shortcut: Int, width: CGFloat) {
         let key = shortcut <= 9 ? "\(shortcut)" : ""
         let icon = NSWorkspace.shared.icon(forFile: app.url.path)
-        icon.size = NSSize(width: 20, height: 20)
+        icon.size = NSSize(width: 18, height: 18)
         let item = NSMenuItem(title: app.name, action: #selector(pick(_:)), keyEquivalent: key)
         item.keyEquivalentModifierMask = []
         item.target = self
         item.representedObject = app.url
-        item.image = icon
-        if isOpen { item.state = .on }
-        menu.addItem(item)
-        if isOpen {
-            let alt = NSMenuItem(title: "Close \(app.name)", action: #selector(close(_:)), keyEquivalent: key)
-            alt.keyEquivalentModifierMask = [.option]
-            alt.isAlternate = true
-            alt.target = self
-            alt.representedObject = app.url
-            alt.image = icon
-            menu.addItem(alt)
+        let open = RowButton(symbol: "arrow.up.forward.app", tip: isOpen ? "Bring \(app.name) to the front" : "Open \(app.name)")
+        let close = RowButton(symbol: "xmark.circle", tip: "Close \(app.name)")
+        let row = MenuRowView(title: app.name, detail: key, icon: icon, isOpen: isOpen, buttons: [open, close], width: width)
+        open.onPress = { [weak self] in self?.openApp(app.url); row.dismissMenu() }
+        close.onPress = { [weak self, weak row] in
+            guard let self else { return }
+            self.runningInstances(of: app.url).forEach { $0.terminate() }
+            // Keep the menu open so several apps can be closed in a row; update
+            // this row once the app has actually quit.
+            self.whenClosed(app.url) { row?.setOpen(false); close.isEnabled = false }
         }
+        close.isEnabled = isOpen
+        row.onClick = { [weak self] in self?.openApp(app.url) }
+        item.view = row
+        menu.addItem(item)
     }
+
+    /// Polls (also while the menu is tracking) until the app has quit.
+    func whenClosed(_ url: URL, tries: Int = 25, _ done: @escaping () -> Void) {
+        let timer = Timer(timeInterval: 0.2, repeats: false) { [weak self] _ in
+            guard let self else { return }
+            if self.runningInstances(of: url).isEmpty { done() }
+            else if tries > 0 { self.whenClosed(url, tries: tries - 1, done) }
+        }
+        RunLoop.main.add(timer, forMode: .common)
+    }
+
+    func rowWidth(for titles: [String], extra: CGFloat = 0) -> CGFloat {
+        let font = NSFont.menuFont(ofSize: 0)
+        let widest = titles.map { ($0 as NSString).size(withAttributes: [.font: font]).width }.max() ?? 0
+        return min(max(260, ceil(widest) + MenuRowView.chrome + extra), 460)
+    }
+
+    // MARK: Not installed (artifacts in the claude.ai gallery without an app)
+
+    func catalogMenu(_ available: [CatalogItem]) -> NSMenu {
+        let menu = NSMenu()
+        menu.autoenablesItems = false
+        if !catalog.state.signedIn {
+            let signIn = action("Sign in to claude.ai…", #selector(signIn))
+            signIn.image = NSImage(systemSymbolName: "person.crop.circle", accessibilityDescription: nil)
+            menu.addItem(signIn)
+            let note = NSMenuItem(title: "Lists the artifacts you haven’t installed", action: nil, keyEquivalent: "")
+            note.isEnabled = false
+            menu.addItem(note)
+        } else if available.isEmpty {
+            let none = NSMenuItem(title: catalog.isRefreshing && catalog.state.items.isEmpty ? "Loading your artifacts…"
+                                  : "Every artifact is installed", action: nil, keyEquivalent: "")
+            none.isEnabled = false
+            menu.addItem(none)
+        } else {
+            menu.addItem(heading("Artifacts without an app"))
+            let width = rowWidth(for: available.map { $0.title }, extra: 60)
+            for art in available {
+                let item = NSMenuItem(title: art.title, action: nil, keyEquivalent: "")
+                let icon = NSImage(systemSymbolName: art.symbol, accessibilityDescription: nil)
+                let install = RowButton(symbol: "square.and.arrow.down", tip: "Install \(art.title) as an app", title: "Install")
+                let row = MenuRowView(title: art.title, detail: art.kind, icon: icon, isOpen: nil, buttons: [install], width: width)
+                install.onPress = { [weak self] in self?.install(art); row.dismissMenu() }
+                row.onClick = { [weak self] in self?.install(art) }
+                item.view = row
+                menu.addItem(item)
+            }
+        }
+        menu.addItem(.separator())
+        if catalog.state.signedIn {
+            let refresh = action(catalog.isRefreshing ? "Refreshing…" : "Refresh", #selector(refreshCatalog))
+            refresh.isEnabled = !catalog.isRefreshing
+            menu.addItem(refresh)
+            if let when = catalog.state.fetched {
+                let f = RelativeDateTimeFormatter(); f.unitsStyle = .full
+                let stamp = NSMenuItem(title: "Updated \(f.localizedString(for: when, relativeTo: Date()))", action: nil, keyEquivalent: "")
+                stamp.isEnabled = false
+                menu.addItem(stamp)
+            }
+            if let error = catalog.lastError {
+                let e = NSMenuItem(title: error, action: nil, keyEquivalent: "")
+                e.isEnabled = false
+                menu.addItem(e)
+            }
+        }
+        menu.addItem(action("Open Gallery in Claude", #selector(openGallery)))
+        if catalog.state.signedIn { menu.addItem(action("Sign Out of claude.ai", #selector(signOut))) }
+        return menu
+    }
+
+    /// Opens the artifact in the Claude app, where "Install as app" lives. Claude
+    /// has no public link that installs directly.
+    func install(_ art: CatalogItem) { openInClaude(path: art.href) }
+
+    func openInClaude(path: String) {
+        if let url = URL(string: "claude://claude.ai" + path), NSWorkspace.shared.open(url) { return }
+        if let url = URL(string: "https://claude.ai" + path) { NSWorkspace.shared.open(url) }
+    }
+
+    @objc func openGallery() { openInClaude(path: "/artifacts") }
+    @objc func refreshCatalog() { catalog.refresh() }
+    @objc func signIn() { catalog.showSignIn() }
+    @objc func signOut() { catalog.signOut() }
 
     func heading(_ title: String) -> NSMenuItem {
         if #available(macOS 14.0, *) { return NSMenuItem.sectionHeader(title: title) }
@@ -333,6 +418,10 @@ final class Delegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     @objc func pick(_ sender: NSMenuItem) {
         guard let url = sender.representedObject as? URL else { return }
+        openApp(url)
+    }
+
+    func openApp(_ url: URL) {
         NSWorkspace.shared.openApplication(at: url, configuration: NSWorkspace.OpenConfiguration())
     }
 

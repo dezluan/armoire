@@ -14,7 +14,7 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 TMP="$(mktemp -d)"
 for arch in arm64 x86_64; do
-  swiftc -O -target "$arch-apple-macos13.0" main.swift -o "$TMP/launcher-$arch" -framework AppKit -framework ServiceManagement
+  swiftc -O -target "$arch-apple-macos13.0" main.swift MenuRow.swift Catalog.swift -o "$TMP/launcher-$arch" -framework AppKit -framework ServiceManagement -framework WebKit
 done
 lipo -create "$TMP/launcher-arm64" "$TMP/launcher-x86_64" -output "$APP/Contents/MacOS/launcher"
 rm -rf "$TMP"
@@ -32,8 +32,8 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>CFBundleExecutable</key><string>launcher</string>
   <key>CFBundleIconFile</key><string>launcher-icon</string>
   <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleShortVersionString</key><string>1.0.0</string>
-  <key>CFBundleVersion</key><string>1</string>
+  <key>CFBundleShortVersionString</key><string>1.1.0</string>
+  <key>CFBundleVersion</key><string>2</string>
   <key>LSMinimumSystemVersion</key><string>13.0</string>
   <key>LSUIElement</key><true/>
   <key>NSHighResolutionCapable</key><true/>
